@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link href="src/output.css" rel="stylesheet">
+  <title>Time tracking dashboard</title>
+</head>
+<body class=" bg-navy-950 flex items-center w-full max-[380px]:flex-col max-[380px]:">
+  <section id="first" class="min-h-screen w-[280px] flex items-center ml-[165px] max-[380px]:m-0 max-[380px]:w-full max-[380px]:min-h-0 max-[380px]:justify-center max-[380px]:items-start">
+    <div class="w-[255px] h-[520px] flex flex-col rounded-2xl bg-navy-900 max-[380px]:w-[382px] max-[380px]:h-[200px] max-[380px]:rounded-[18px] max-[380px]:mt-20 max-[380px]:mx-[23px]">
+      <div class="w-[255px] h-[355px] bg-purple-600 pl-[29px] rounded-2xl max-[380px]:w-[328px] max-[380px]:h-[135px] max-[380px]:flex max-[380px]:flex-row max-[380px]:items-center">
+        <img src="images\image-jeremy.png" class="w-[84px] h-[84px] mt-[35px] mb-[35px] border-3 border-white rounded-full max-[380px]:w-[72px] max-[380px]:h-[72px]">
+        <div class="max-[380px]:ml-4">
+          <span class="m-0 p-0 font-rubik font-normal text-navy-200 text-[15px]">Report for</span>
+          <h1 class="text-[40px] font-rubik font-extralight text-white mt-0 leading-12 max-[380px]:text-[24px] max-[380px]:leading-8">Jeremy Robson</h1>
+        </div>
+      </div>
+      <ul class="max-[380px]:flex max-[380px]:flex-row max-[380px]:justify-center max-[380px]:gap-10">
+        <li class="mySelector mt-7" data-value="daily">Daily</li>
+        <li class="mySelector max-[380px]:mt-7" data-value="weekly">Weekly</li>
+        <li class="mySelector max-[380px]:mt-7" data-value="monthly">Monthly</li>
+      </ul>
+    </div>
+  </section>
+  <section id="second" class="h-[520px] w-[825px] flex flex-wrap gap-[30px] max-[380px]:mt-6 max-[380px]:flex-col max-[380px]:flex-nowrap max-[380px]:items-center max-[380px]:w-full max-[380px]:h-auto max-[380px]:mb-20"></section>
+  <script>
+    let currentState = "weekly";
+    let selectors = document.querySelectorAll(".mySelector");
+
+    selectors.forEach(selector=>{
+      if(selector.dataset.value===currentState){
+        selector.classList.add("!text-white");
+      }
+    });
+
+    selectors.forEach(selector=>{
+      selector.addEventListener("click", (e)=>{
+        currentState = e.target.dataset.value;
+        selectors.forEach(item => item.classList.remove("!text-white"));
+        e.target.classList.add("!text-white");
+
+        createCard();
+      })
+    });
+
+    async function loadData(){
+      const response = await fetch("data.json");
+      const data = await response.json();
+      window.cardsData = data;
+      createCard(data);
+    }
+
+    function createCard(){
+      const data = window.cardsData;
+      const prevList = {
+        "daily" :"Yesterday",
+        "weekly" : "Last Week",
+        "monthly" : "Last Month",
+      }
+
+      const section = document.getElementById("second");
+      section.innerHTML = "";
+
+      data.forEach(item=>{
+        const card = document.createElement("div");
+        card.style.backgroundImage = `url(images/icon-${item.title.toLowerCase()}.svg)`;
+        card.style.backgroundRepeat = "no-repeat";
+
+        card.innerHTML = `
+          <div class="top w-[255px] h-[245px] rounded-[16px] flex flex-col overflow-hidden relative max-[380px]:w-[328px] max-[380px]:h-[160px]">
+            <img src="images/icon-${item.title.toLowerCase()}.svg" class="w-12 h-12 scale-150 absolute right-[10%]"/>
+            <div class="w-[255px] h-[200px] mt-auto rounded-t-[16px] flex flex-col justify-center pl-[30px] pr-[30px] bg-navy-900 z-10 transition-colors duration-900 hover:bg-[#34397B] cursor-pointer max-[380px]:w-[328px] max-[380px]:h-[120px]">
+              <div class="flex flex-row justify-between overflow-hidden">
+                <span class="text-white text-[18px] font-rubik m-0">${item.title}</span>
+                <img src="images/icon-ellipsis.svg" class="w-5 h-6 object-contain cursor-pointer"/>
+              </div>
+              <div class="flex flex-col max-[380px]:items-center max-[380px]:justify-between max-[380px]:flex-row">
+                <span class="text-white text-[54px] font-rubik font-light max-[380px]:text-[32px]">${item.timeframes[currentState.toLowerCase()].current}hrs</span>
+                <span class="font-rubik font-normal text-navy-200 text-[15px]">${prevList[currentState.toLowerCase()]} - ${item.timeframes[currentState.toLowerCase()].previous}hrs</span>
+              </div>
+              </div>
+        `;
+
+        const top = card.querySelector(".top");
+        const colors = {
+        "work" : "bg-orange-300",
+        "play" : "bg-blue-300",
+        "study" : "bg-pink-400",
+        "exercise" : "bg-green-400",
+        "social" : "bg-purple-700",
+        "self-care" : "bg-yellow-300",
+        }
+        top.classList.add(colors[item.title.toLowerCase()]);
+        section.appendChild(card)
+      })
+    }
+
+    loadData();
+
+  </script>
+</body>
+</html>
